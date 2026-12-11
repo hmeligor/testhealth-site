@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Платформа специалистов и наблюдений за здоровьем</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    .topics {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+
+    .topics h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .chip:hover {
+      background: #dbeafe;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">Здоровье и специалисты</a>
+      <nav>
+        <a class="btn btn-secondary" href="catalog.html">Каталог специалистов</a>
+        <a class="btn btn-secondary" href="login.html">Войти</a>
+        <a class="btn btn-primary" href="register.html">Регистрация</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Помогаем найти специалиста и собирать живую картину здоровья</h1>
+      <p>
+        Платформа объединяет подбор специалистов по направлениям и самостоятельный учёт данных о самочувствии:
+        питания, приёма средств, добавок и показателей анализов в динамике. Вы сами решаете, держать ли записи
+        закрытыми или нажать «Публично», чтобы показать их специалистам и сообществу.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="register.html">Начать вести данные или найти специалиста</a>
+        <a class="btn btn-secondary" href="catalog.html">Посмотреть каталог</a>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Важно:</strong> материалы и консультации на платформе носят информационный характер и не заменяют
+      очный осмотр врача и медицинскую диагностику.
+    </div>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2>Для участников и пациентов</h2>
+        <p>
+          Фиксируйте питание, принимаемые средства и показатели анализов с течением времени, чтобы видеть
+          изменения и при необходимости обратиться за разбором.
+        </p>
+        <ul>
+          <li>Псевдонимный формат — можно указать имя или ник без обязательного ФИО</li>
+          <li>Текст и числа в базе без загрузки тяжёлых файлов анкет</li>
+          <li>Кнопка «Публично»: открывайте данные по своему решению и удаляйте свои данные (кроме отзывов)</li>
+          <li>Выбор специалиста по фильтрам, включая «новичков» на доступных условиях</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Для специалистов и анализа данных</h2>
+        <p>
+          Специалисты работают через прозрачный каталог, общаются с пациентами и видят структурированные
+          данные, а сама база помогает систематизировать наблюдения в динамике.
+        </p>
+        <ul>
+          <li>Единая логика каталога с фильтрами по направлению, цене и рейтингу</li>
+          <li>Отзывы остаются в системе и не редактируются специалистом</li>
+          <li>Постепенное развитие: от базовых записей и каталога к расширенной аналитике и графике</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="topics">
+      <h3>Направления специалистов</h3>
+      <div class="chips">
+        <a class="chip" href="catalog.html?type=nutritionist">Нутрициологи</a>
+        <a class="chip" href="catalog.html?type=cardiologist">Кардиологи</a>
+        <a class="chip" href="catalog.html?type=endocrinologist">Эндокринологи</a>
+        <a class="chip" href="catalog.html?type=general">Общие консультации</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
