@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Регистрация и профиль — Здоровье и специалисты</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --border: #d1d5db;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .top-link {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      margin-bottom: 18px;
+    }
+
+    h1 { font-size: 22px; margin: 0 0 16px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+
+    .btn-small {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .status { font-size: 14px; margin-top: 8px; }
+    .error { color: #b91c1c; }
+    .success { color: #15803d; }
+
+    .family-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <a class="top-link" href="index.html">← На главную</a>
+
+    <!-- БЛОК 1: ФОРМА РЕГИСТРАЦИИ -->
+    <div id="registerCard" class="card">
+      <h1>Регистрация</h1>
+      <form id="registerForm">
+        <label for="nickname">Никнейм</label>
+        <input id="nickname" type="text" placeholder="Например, Alex_92 или Анна" required />
+
+        <div class="row-2">
+          <div>
+            <label for="gender">Пол</label>
+            <select id="gender" required>
+              <option value="">Выберите...</option>
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+              <option value="other">Другой / не указывать</option>
+            </select>
+          </div>
+          <div>
+            <label for="birthYear">Год рождения</label>
+            <input id="birthYear" type="number" min="1900" max="2026" placeholder="1990" required />
+          </div>
+        </div>
+
+        <label for="role">Кто вы на платформе?</label>
+        <select id="role" required>
+          <option value="patient">Пациент</option>
+          <option value="specialist">Специалист</option>
+        </select>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required />
+
+        <label for="password">Пароль (минимум 6 символов)</label>
+        <input id="password" type="password" minlength="6" required />
+
+        <div class="note">
+          ФИО не требуется — используется никнейм. Консультации носят информационный характер и не заменяют очный осмотр врача.
+        </div>
+
+        <button type="submit" class="btn-primary">Зарегистрироваться</button>
+      </form>
+      <div id="regStatus" class="status"></div>
+    </div>
+
+    <!-- БЛОК 2: УПРАВЛЕНИЕ АККАУНТОМ И РОДСТВЕННИКАМИ -->
+    <div id="accountCard" class="card hidden">
+      <h1>Ваш аккаунт</h1>
+      <p id="userSummary" class="note"></p>
+      <button id="logoutBtn" type="button" class="btn-secondary">Выйти из аккаунта</button>
+
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin:18px 0;" />
+
+      <h2>Аккаунты родственников</h2>
+      <p class="note">Вы можете добавить профили близких, чтобы вести их показатели и анкеты из своего кабинета.</p>
+
+      <form id="familyForm">
+        <label for="famNickname">Никнейм / имя родственника</label>
+        <input id="famNickname" type="text" placeholder="Например, Сын_Миша или Мама" required />
+
+        <div class="row-2">
+          <div>
+            <label for="famGender">Пол</label>
+            <select id="famGender" required>
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+              <option value="other">Другой</option>
+            </select>
+          </div>
+          <div>
+            <label for="famBirthYear">Год рождения</label>
+            <input id="famBirthYear" type="number" min="1900" max="2026" placeholder="2015" required />
+          </div>
+        </div>
+
+        <label for="famRelation">Кем приходится (необязательно)</label>
+        <input id="famRelation" type="text" placeholder="Ребёнок, мама, супруг..." />
+
+        <button type="submit" class="btn-primary">Добавить аккаунт родственника</button>
+      </form>
+
+      <div id="familyList"></div>
+
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin:18px 0;" />
+
+      <h2>Удаление аккаунта</h2>
+      <p class="note">
+        Все ваши персональные данные, анкеты, переписка и профили родственников будут удалены. Оставленные ранее отзывы сохраняются без привязки к вам.
+      </p>
+      <button id="deleteAccountBtn" type="button" class="btn-danger">Удалить мой аккаунт навсегда</button>
+      <div id="accStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.APP_CONFIG || {};
+    const registerCard = document.getElementById('registerCard');
+    const accountCard = document.getElementById('accountCard');
+    const regStatus = document.getElementById('regStatus');
+    const accStatus = document.getElementById('accStatus');
+    const userSummary = document.getElementById('userSummary');
+    const familyList = document.getElementById('familyList');
+
+    let sb = null;
+    let currentUser = null;
+
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
+      regStatus.textContent = 'Ошибка конфигурации: проверьте SUPABASE_URL и SUPABASE_ANON_KEY в config.js.';
+      regStatus.className = 'status error';
+    } else {
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      refreshUI();
+    }
+
+    async function refreshUI() {
+      if (!sb) return;
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+
+      if (!currentUser) {
+        registerCard.classList.remove('hidden');
+        accountCard.classList.add('hidden');
+        return;
+      }
+
+      registerCard.classList.add('hidden');
+      accountCard.classList.remove('hidden');
+
+      const { data: profile } = await sb
+        .from('users')
+        .select('display_name, role, gender, birth_year')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (profile) {
+        const roleLabel = profile.role === 'specialist' ? 'Специалист' : 'Пациент';
+        userSummary.textContent = `Никнейм: ${profile.display_name} | Роль: ${roleLabel} | Пол: ${profile.gender || '—'} | Год рождения: ${profile.birth_year || '—'}`;
+      }
+
+      await loadFamilyMembers();
+    }
+
+    async function loadFamilyMembers() {
+      if (!sb || !currentUser) return;
+      const { data, error } = await sb
+        .from('family_members')
+        .select('*')
+        .eq('owner_user_id', currentUser.id)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        familyList.innerHTML = `<div class="status error">Ошибка загрузки: ${error.message}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        familyList.innerHTML = `<div class="note">Добавленных родственников пока нет.</div>`;
+        return;
+      }
+
+      familyList.innerHTML = data.map(item => `
+        <div class="family-item">
+          <div>
+            <strong>${escapeHtml(item.nickname)}</strong>
+            ${item.relation_label ? `(${escapeHtml(item.relation_label)})` : ''}
+            <br />
+            <span style="color:#6b7280; font-size:12px;">Пол: ${item.gender || '—'}, год рождения: ${item.birth_year || '—'}</span>
+          </div>
+          <button type="button" class="btn-danger btn-small" onclick="deleteFamilyMember(${item.id})">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      regStatus.textContent = 'Создаём аккаунт...';
+      regStatus.className = 'status';
+
+      const displayName = document.getElementById('nickname').value.trim();
+      const gender = document.getElementById('gender').value;
+      const birthYear = parseInt(document.getElementById('birthYear').value, 10);
+      const role = document.getElementById('role').value;
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            display_name: displayName,
+            gender: gender,
+            birth_year: birthYear,
+            role: role
+          }
+        }
+      });
+
+      if (error) {
+        regStatus.textContent = 'Ошибка: ' + error.message;
+        regStatus.className = 'status error';
+        return;
+      }
+
+      if (data.session) {
+        await refreshUI();
+      } else {
+        regStatus.textContent = 'Аккаунт создан! Подтвердите email по ссылке из письма, затем войдите.';
+        regStatus.className = 'status success';
+      }
+    });
+
+    document.getElementById('familyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb || !currentUser) return;
+      accStatus.textContent = '';
+
+      const nickname = document.getElementById('famNickname').value.trim();
+      const gender = document.getElementById('famGender').value;
+      const birthYear = parseInt(document.getElementById('famBirthYear').value, 10);
+      const relationLabel = document.getElementById('famRelation').value.trim();
+
+      const { error } = await sb.from('family_members').insert({
+        owner_user_id: currentUser.id,
+        nickname,
+        gender,
+        birth_year: birthYear,
+        relation_label: relationLabel || null
+      });
+
+      if (error) {
+        accStatus.textContent = 'Не удалось добавить родственника: ' + error.message;
+        accStatus.className = 'status error';
+        return;
+      }
+
+      document.getElementById('familyForm').reset();
+      accStatus.textContent = 'Родственник добавлен.';
+      accStatus.className = 'status success';
+      await loadFamilyMembers();
+    });
+
+    window.deleteFamilyMember = async function(id) {
+      if (!sb) return;
+      if (!confirm('Удалить профиль родственника?')) return;
+      const { error } = await sb.from('family_members').delete().eq('id', id);
+      if (error) {
+        accStatus.textContent = 'Ошибка удаления: ' + error.message;
+        accStatus.className = 'status error';
+        return;
+      }
+      await loadFamilyMembers();
+    };
+
+    document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+      if (!sb) return;
+      if (!confirm('Вы уверены? Аккаунт и все ваши данные будут удалены безвозвратно.')) return;
+      accStatus.textContent = 'Удаляем аккаунт...';
+
+      const { error } = await sb.rpc('delete_own_account');
+      if (error) {
+        accStatus.textContent = 'Ошибка удаления аккаунта: ' + error.message;
+        accStatus.className = 'status error';
+        return;
+      }
+
+      await sb.auth.signOut();
+      alert('Ваш аккаунт удалён.');
+      await refreshUI();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (!sb) return;
+      await sb.auth.signOut();
+      await refreshUI();
+    });
+  </script>
+</body>
+</html>
